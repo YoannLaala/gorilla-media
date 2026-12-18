@@ -1,2 +1,2 @@
-# gorilla-video
-gorilla-video is a cross platform c++ library for video decoding and encoding
+# gorilla-media
+gorilla-media is a cross platform c++ library for video decoding and encoding
