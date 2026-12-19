@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.23)
+project(gorilla-media LANGUAGES CXX)
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET libavformat>=60 libavcodec>=60 libavutil libswscale libswresample)
+
+add_library(gorilla-media src/media_reader.cpp src/media_writer.cpp)
+target_compile_features(gorilla-media PUBLIC cxx_std_20)
+target_include_directories(gorilla-media PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(gorilla-media PRIVATE PkgConfig::FFMPEG)
+
+if(PROJECT_IS_TOP_LEVEL)
+    enable_testing()
+    set(TEST_TARGET unit-tests)
+else()
+    set(TEST_TARGET gorilla-media-unit-tests)
+endif()
+add_executable(${TEST_TARGET} EXCLUDE_FROM_ALL tests/unit_tests.cpp)
+target_link_libraries(${TEST_TARGET} PRIVATE gorilla-media)
+add_test(NAME media.roundtrip COMMAND ${TEST_TARGET} roundtrip "${CMAKE_CURRENT_BINARY_DIR}/roundtrip.mkv")
+add_test(NAME media.resample COMMAND ${TEST_TARGET} resample "${CMAKE_CURRENT_BINARY_DIR}/resample.mka")
